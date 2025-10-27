@@ -1,0 +1,15 @@
+server:
+  port: 0 #Random port
+
+spring:
+  application:
+    name: first-service
+
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}} #Random 포트로 지정하면은 유레카 서비스는 '0' 포트만 인식하여 새로 추가가 안된다. 별도의 명칭을 부여 해야함

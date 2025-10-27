@@ -1,0 +1,38 @@
+Docker cli
+1. docker run ${저장소}/${이미지:태그} : 최초 컨테이너로 등록할 때는 run을 사용
+2. docker start ${저장소}/${이미지:태그} : 컨테이너에 등록된 서비스를 시작할때는 start 를 사용
+3. docker ps -a : 실행되고 있는 모든 컨테이너 (-a 옵션은 종료된 컨테이너도 확인)
+4. docker network inspect ${네트워크이름} : ${네트워크이름}의 설정 정보
+5. docker images : 가지고 있는 모든 이미지 (같은거 cli , docker image ls)
+6. docker logs ${컨테이너이름} : 실행된 컨테이너의 로그
+7. docker push ${저장소이름}/${이미지:태그} : docker hub repository 에 저장
+8. docker system prune : 종료된 컨테이너, 사용안하는 이미지 초기화
+9. docker build -t ${저장소이름}/${생성할이미지명:태그} : Dockerfile 기준으로 docker image 생성
+10. docker rmi -f ${이미지아이디}
+
+
+- Rabbitmq
+docker run -d --name rabbitmq \
+ --network ecommerce-network -p 15672:15672 -p 5672:5672 -p 15671:15671 -p 5671:5671 -p 4369:4369 \
+ -e RABBITMQ_DEFAULT_USER=guest -e RABBITMQ_DEFAULT_PASS=guest rabbitmq:management
+ 
+- config-service
+docker run -d -p 8888:8888 --network ecommerce-network \
+ -e "spring.rabbitmq.host=rabbitmq" \
+ -e "spring.profiles.active=docker" \ 
+ --name config-service kong1234/config-service:1.0
+ 
+- discovery-service
+docker run -d -p 8761:8761 --network ecommerce-network \
+-e "spring.cloud.config.uri=http://config-service:8888" \ 
+—name discovery-service kong1234/discovery-service:1.0
+
+- apigateway-service
+docker run -d -p 8000:8000 --network ecommerce-network \
+-e "spring.cloud.config.uri=http://config-service:8888" \
+-e "spring.rabbitmq.host=rabbitmq" \
+-e "eureka.client.service-url.defaultZone=http://discovery-service:8761/eureka" \
+ --name apigateway-service kong1234/apigateway-service:1.0
+
+- mariadb
+docker run -d -p 3306:3306 --network ecommerce-network --name mariadb kong1234/my_mariadb:1.0
